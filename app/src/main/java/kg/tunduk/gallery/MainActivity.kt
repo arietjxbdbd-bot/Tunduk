@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 
 private val TundukBlue = Color(0xFF08669F)
@@ -105,7 +106,10 @@ private fun TundukApp() {
     }
 
     selected?.let { uri ->
-        Dialog(onDismissRequest = { selected = null }) {
+        Dialog(
+            onDismissRequest = { selected = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
             Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
                 AsyncImage(model = uri, contentDescription = "Фото на весь экран", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
                 Text("×", color = Color.White, fontSize = 34.sp, modifier = Modifier.align(Alignment.TopEnd).clickable { selected = null }.padding(16.dp))
