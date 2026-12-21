@@ -104,8 +104,8 @@ private fun TundukApp() {
             )
             // QR is a visual trigger: tapping it opens the photo picker.
             Box(
-                Modifier.offset(x = w * 0.375f, y = h * 0.825f)
-                    .size(w * 0.25f)
+                Modifier.offset(x = w * 0.395f, y = h * 0.842f)
+                    .size(w * 0.21f)
                     .clip(RoundedCornerShape(100))
                     .background(Color.White)
                     .padding(8.dp)
@@ -131,20 +131,68 @@ private fun TundukApp() {
 @Composable
 private fun FakeQrCode(modifier: Modifier = Modifier) {
     Canvas(modifier) {
-        val cell = size.minDimension / 13f
-        val dark = Color.White
-        // Finder squares in three corners.
-        fun finder(x: Int, y: Int) {
-            drawRect(dark, androidx.compose.ui.geometry.Offset(x * cell, y * cell), androidx.compose.ui.geometry.Size(5 * cell, 5 * cell))
-            drawRect(TundukBlue, androidx.compose.ui.geometry.Offset((x + 1) * cell, (y + 1) * cell), androidx.compose.ui.geometry.Size(3 * cell, 3 * cell))
-            drawRect(dark, androidx.compose.ui.geometry.Offset((x + 2) * cell, (y + 2) * cell), androidx.compose.ui.geometry.Size(cell, cell))
+        val count = 29
+        val cell = size.minDimension / count
+        val white = Color.White
+
+        fun module(x: Int, y: Int, scale: Float = 0.78f) {
+            val inset = (1f - scale) * cell / 2f
+            drawRoundRect(
+                color = white,
+                topLeft = androidx.compose.ui.geometry.Offset(x * cell + inset, y * cell + inset),
+                size = androidx.compose.ui.geometry.Size(cell * scale, cell * scale),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(cell * 0.12f)
+            )
         }
-        finder(0, 0); finder(8, 0); finder(0, 8)
-        for (y in 0 until 13) for (x in 0 until 13) {
-            val inFinder = (x < 5 && y < 5) || (x >= 8 && y < 5) || (x < 5 && y >= 8)
-            if (!inFinder && ((x * 7 + y * 11 + x * y) % 4 != 0)) {
-                drawRect(dark, androidx.compose.ui.geometry.Offset(x * cell, y * cell), androidx.compose.ui.geometry.Size(cell * 0.78f, cell * 0.78f))
+
+        fun finder(left: Int, top: Int) {
+            drawRoundRect(white,
+                androidx.compose.ui.geometry.Offset(left * cell, top * cell),
+                androidx.compose.ui.geometry.Size(7 * cell, 7 * cell),
+                androidx.compose.ui.geometry.CornerRadius(cell * 0.8f))
+            drawRoundRect(TundukBlue,
+                androidx.compose.ui.geometry.Offset((left + 1) * cell, (top + 1) * cell),
+                androidx.compose.ui.geometry.Size(5 * cell, 5 * cell),
+                androidx.compose.ui.geometry.CornerRadius(cell * 0.45f))
+            drawRoundRect(white,
+                androidx.compose.ui.geometry.Offset((left + 2) * cell, (top + 2) * cell),
+                androidx.compose.ui.geometry.Size(3 * cell, 3 * cell),
+                androidx.compose.ui.geometry.CornerRadius(cell * 0.25f))
+            drawRect(TundukBlue,
+                androidx.compose.ui.geometry.Offset((left + 3) * cell, (top + 3) * cell),
+                androidx.compose.ui.geometry.Size(cell, cell))
+        }
+
+        finder(1, 1)
+        finder(21, 1)
+        finder(1, 21)
+
+        // Dense QR-like white modules, leaving the three finder patterns clear.
+        for (y in 0 until count) {
+            for (x in 0 until count) {
+                val inFinder = (x in 0..8 && y in 0..8) ||
+                    (x in 20..28 && y in 0..8) ||
+                    (x in 0..8 && y in 20..28)
+                if (!inFinder) {
+                    val v = (x * 17 + y * 31 + x * y * 7 + x * x * 3 + y * y * 5) % 19
+                    if (v < 11) module(x, y, if (v % 3 == 0) 0.62f else 0.78f)
+                }
             }
         }
+
+        // Small central emblem-like mark, matching the reference's center detail.
+        val center = size.minDimension / 2f
+        drawCircle(TundukBlue, radius = cell * 3.0f,
+            center = androidx.compose.ui.geometry.Offset(center, center))
+        drawCircle(white, radius = cell * 2.15f,
+            center = androidx.compose.ui.geometry.Offset(center, center), style = androidx.compose.ui.graphics.drawscope.Stroke(width = cell * 0.8f))
+        drawLine(white,
+            androidx.compose.ui.geometry.Offset(center - cell * 1.3f, center),
+            androidx.compose.ui.geometry.Offset(center + cell * 1.3f, center),
+            strokeWidth = cell * 0.65f)
+        drawLine(white,
+            androidx.compose.ui.geometry.Offset(center, center - cell * 1.3f),
+            androidx.compose.ui.geometry.Offset(center, center + cell * 1.3f),
+            strokeWidth = cell * 0.65f)
     }
 }
