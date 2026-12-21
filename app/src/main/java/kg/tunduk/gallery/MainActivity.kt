@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -58,15 +59,9 @@ private fun TundukApp() {
             containerColor = Color(0xFFF7F9FB),
             topBar = {
                 Row(
-                    Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 20.dp, vertical = 17.dp),
+                    Modifier.fillMaxWidth().background(Color.White).statusBarsPadding().padding(horizontal = 20.dp, vertical = 17.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(R.drawable.tunduk_logo),
-                        contentDescription = "Tunduk",
-                        modifier = Modifier.size(34.dp)
-                    )
-                    Spacer(Modifier.width(12.dp))
                     Text("Tunduk", fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = TundukBlue)
                 }
             },
