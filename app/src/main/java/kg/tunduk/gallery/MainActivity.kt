@@ -66,8 +66,8 @@ private fun TundukApp() {
                 }
             },
             floatingActionButton = {
-                FloatingActionButton(onClick = { picker.launch(arrayOf("image/*")) }, containerColor = TundukBlue, contentColor = Color.White) {
-                    Text("+", fontSize = 30.sp)
+                FloatingActionButton(onClick = { picker.launch(arrayOf("image/*")) }, modifier = Modifier.size(42.dp), containerColor = TundukBlue, contentColor = Color.White) {
+                    Text("+", fontSize = 22.5.sp)
                 }
             }
         ) { padding ->
