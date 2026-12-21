@@ -8,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +23,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Text
 import coil.compose.AsyncImage
 
@@ -48,7 +45,6 @@ private fun TundukApp() {
             prefs.getStringSet("photos", emptySet()).orEmpty().forEach { add(Uri.parse(it)) }
         }
     }
-    var selected by remember { mutableStateOf<Uri?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { uri ->
             try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
@@ -73,13 +69,12 @@ private fun TundukApp() {
                     fontWeight = FontWeight.SemiBold, color = Color(0xFF172B45))
             }
 
-            // The white card is the photo area. Tap it to view the selected photo.
+            // The white card only displays the selected photo; it is not clickable.
             Box(
                 Modifier.offset(x = w * 0.08f, y = h * 0.225f)
                     .width(w * 0.84f).height(h * 0.423f)
                     .clip(RoundedCornerShape(30.dp))
                     .background(Color.White)
-                    .clickable { photos.lastOrNull()?.let { selected = it } }
             ) {
                 photos.lastOrNull()?.let { uri ->
                     AsyncImage(
@@ -130,17 +125,7 @@ private fun TundukApp() {
         }
     }
 
-    selected?.let { uri ->
-        Dialog(
-            onDismissRequest = { selected = null },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-                AsyncImage(model = uri, contentDescription = "Фото на весь экран", contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-                Text("×", color = Color.White, fontSize = 34.sp, modifier = Modifier.align(Alignment.TopEnd).clickable { selected = null }.padding(16.dp))
-            }
-        }
-    }
+
 }
 
 @Composable
