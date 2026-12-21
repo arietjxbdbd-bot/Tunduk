@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,6 +62,7 @@ private fun TundukApp() {
         BoxWithConstraints(Modifier.fillMaxSize().background(Sky)) {
             val w = maxWidth
             val h = maxHeight
+            var showQr by remember { mutableStateOf(false) }
 
             // Pale-blue identification-card background.
             Column(
@@ -105,26 +108,38 @@ private fun TundukApp() {
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(Color(0xFFF9F9FB))
             )
-            // QR is a visual trigger: tapping it opens the photo picker.
+            // No visible QR button. The QR badge appears only after an upward swipe.
             Box(
-                Modifier.offset(x = w * 0.395f, y = h * 0.842f)
-                    .size(w * 0.21f)
-                    .clip(RoundedCornerShape(100))
-                    .background(Color.White)
-                    .padding(8.dp)
-                    .clip(RoundedCornerShape(100))
-                    .background(TundukBlue)
-                    .clickable { picker.launch(arrayOf("image/*")) },
-                contentAlignment = Alignment.Center
+                Modifier.fillMaxWidth().height(h * 0.16f).align(Alignment.BottomCenter)
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onVerticalDrag = { _, dragAmount ->
+                                if (dragAmount < -6f) showQr = true
+                                if (dragAmount > 6f) showQr = false
+                            }
+                        )
+                    },
+                contentAlignment = Alignment.BottomCenter
             ) {
-                OriginalQrBadge(Modifier.fillMaxSize())
+                if (showQr) {
+                    Box(
+                        Modifier.align(Alignment.TopCenter).offset(y = -h * 0.12f)
+                            .size(w * 0.32f)
+                            .clip(RoundedCornerShape(100))
+                            .background(Color.White)
+                            .padding(8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        OriginalQrBadge(Modifier.fillMaxSize())
+                    }
+                }
+                Text(
+                    "Потяните для просмотра QR кода",
+                    fontSize = 15.sp,
+                    color = Color(0xFF111827),
+                    modifier = Modifier.padding(bottom = 18.dp)
+                )
             }
-            Text(
-                "Потяните для просмотра QR кода",
-                fontSize = 15.sp,
-                color = Color(0xFF111827),
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp)
-            )
         }
     }
 
